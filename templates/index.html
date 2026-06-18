@@ -1,32 +1,54 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
+    <meta charset="UTF-8">
     <title>Obsidian Vault</title>
     <style>
-        :root {
+        /* Themes */
+        :root[data-theme="dark"] {
             --bg-primary: #1e1e1e;
             --bg-secondary: #252526;
             --text-main: #cccccc;
             --accent: #8a2be2;
-            --accent-hover: #9b4dff;
             --border: #333333;
+            --hover-bg: #2d2d2d;
+            --active-bg: #37373d;
+            --code-bg: #1a1a1a;
+        }
+        :root[data-theme="light"] {
+            --bg-primary: #ffffff;
+            --bg-secondary: #f3f3f3;
+            --text-main: #333333;
+            --accent: #0066cc;
+            --border: #e0e0e0;
+            --hover-bg: #e8e8e8;
+            --active-bg: #d0e3ff;
+            --code-bg: #f5f5f5;
+        }
+        :root[data-theme="solarized"] {
+            --bg-primary: #002b36;
+            --bg-secondary: #073642;
+            --text-main: #839496;
+            --accent: #b58900;
+            --border: #586e75;
+            --hover-bg: #0b4a5a;
+            --active-bg: #155e70;
+            --code-bg: #001f27;
         }
 
         body {
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
             margin: 0;
-            padding: 0;
-            background-color: var(--bg-primary);
-            color: var(--text-main);
             display: flex;
             height: 100vh;
+            background-color: var(--bg-primary);
+            color: var(--text-main);
+            transition: background-color 0.3s, color 0.3s;
         }
 
-        /* Custom Scrollbar */
         ::-webkit-scrollbar { width: 8px; height: 8px; }
-        ::-webkit-scrollbar-track { background: var(--bg-primary); }
-        ::-webkit-scrollbar-thumb { background: #555; border-radius: 4px; }
-        ::-webkit-scrollbar-thumb:hover { background: #777; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
 
         #sidebar {
             width: 320px;
@@ -36,150 +58,150 @@
             border-right: 1px solid var(--border);
             display: flex;
             flex-direction: column;
-            gap: 10px;
+            gap: 15px;
         }
 
-        #content {
+        .theme-controls {
+            display: flex;
+            gap: 5px;
+            justify-content: space-between;
+        }
+
+        .theme-btn {
             flex: 1;
-            padding: 40px;
-            background-color: var(--bg-primary);
-            overflow-y: auto;
+            padding: 5px;
+            border: 1px solid var(--border);
+            background: transparent;
+            color: var(--text-main);
+            cursor: pointer;
+            border-radius: 4px;
+            font-size: 0.8em;
         }
+        .theme-btn:hover { background: var(--hover-bg); }
 
-        #content-inner {
-            max-width: 800px;
-            margin: 0 auto;
-        }
-
-        /* Search Bar */
         #searchBar {
             width: 100%;
-            padding: 8px;
+            padding: 10px;
             background-color: var(--bg-primary);
             border: 1px solid var(--border);
-            color: white;
-            border-radius: 4px;
+            color: var(--text-main);
+            border-radius: 6px;
             box-sizing: border-box;
-            margin-bottom: 10px;
         }
-        #searchResults {
-            font-size: 0.85em;
-            margin-bottom: 15px;
-        }
-        .search-result-item {
-            cursor: pointer;
-            padding: 5px;
-            border-radius: 4px;
-            color: var(--accent);
-        }
-        .search-result-item:hover { background-color: var(--bg-primary); }
-        .search-snippet { color: #888; display: block; font-size: 0.9em; }
 
-        /* File Tree */
-        .file-link, .directory-link {
-            color: #d4d4d4;
-            margin: 4px 0;
-            display: block;
+        .file-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 6px 10px;
+            margin: 2px 0;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .file-item:hover { background-color: var(--hover-bg); }
+        .file-item.active { background-color: var(--active-bg); border-left: 3px solid var(--accent); }
+        
+        .file-link {
+            flex: 1;
+            color: inherit;
             text-decoration: none;
             font-size: 0.95em;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .folder-title {
+            padding: 6px;
+            font-weight: 600;
             cursor: pointer;
-            padding: 3px 6px;
-            border-radius: 4px;
+            color: var(--text-main);
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
         }
-        .file-link:hover, .directory-link:hover {
-            background-color: var(--bg-primary);
-            color: white;
-        }
-        .folder { margin-left: 15px; border-left: 1px solid var(--border); padding-left: 10px; }
+        .folder-title:hover { background-color: var(--hover-bg); }
+        .folder-content { margin-left: 15px; border-left: 1px solid var(--border); padding-left: 5px; }
         .hidden { display: none; }
 
-        /* Buttons */
-        button {
-            padding: 4px 8px;
-            background-color: transparent;
-            color: #aaa;
-            border: 1px solid #aaa;
-            border-radius: 3px;
+        .dl-btn {
+            opacity: 0;
+            background: transparent;
+            border: none;
+            color: var(--accent);
             cursor: pointer;
-            font-size: 0.75em;
-            margin-left: 5px;
+            font-size: 1.1em;
+            transition: opacity 0.2s;
         }
-        button:hover { background-color: #444; color: white; }
-        
-        /* Markdown Content */
-        .markdown-content {
-            line-height: 1.6;
-            font-size: 1.05em;
-        }
-        .markdown-content h1, .markdown-content h2, .markdown-content h3 {
-            color: #e5e5e5;
-            border-bottom: 1px solid var(--border);
-            padding-bottom: 5px;
-            margin-top: 1.5em;
-        }
-        .markdown-content p { margin: 1em 0; }
-        .markdown-content img {
-            max-width: 100%;
-            border-radius: 5px;
-            margin: 15px 0;
-        }
+        .file-item:hover .dl-btn, .folder-title:hover .dl-btn { opacity: 1; }
+
+        #content { flex: 1; padding: 40px; overflow-y: auto; }
+        #content-inner { max-width: 800px; margin: 0 auto; line-height: 1.6; }
         
         .obsidian-link { color: var(--accent); text-decoration: none; font-weight: 500; }
         .obsidian-link:hover { text-decoration: underline; }
-
-        /* Code Blocks */
+        
         pre {
-            background-color: #1a1a1a;
+            background-color: var(--code-bg);
             padding: 15px;
             border-radius: 6px;
             border: 1px solid var(--border);
             overflow-x: auto;
             position: relative;
         }
-        code {
-            font-family: Consolas, monospace;
-            background-color: #1a1a1a;
-            color: #ce9178;
-            padding: 2px 4px;
-            border-radius: 3px;
-        }
+        code { font-family: monospace; }
         .copy-btn {
-            position: absolute;
-            top: 5px;
-            right: 5px;
-            background-color: #333;
-            border: none;
+            position: absolute; top: 8px; right: 8px;
+            background: var(--bg-secondary); color: var(--text-main);
+            border: 1px solid var(--border); border-radius: 4px;
+            cursor: pointer; padding: 4px 8px;
         }
     </style>
 </head>
 <body>
+    <script>
+        // Load theme before render
+        const savedTheme = localStorage.getItem('theme') || 'dark';
+        document.documentElement.setAttribute('data-theme', savedTheme);
+    </script>
+
     <div id="sidebar">
+        <div class="theme-controls">
+            <button class="theme-btn" onclick="setTheme('dark')">Dark</button>
+            <button class="theme-btn" onclick="setTheme('light')">Light</button>
+            <button class="theme-btn" onclick="setTheme('solarized')">Solar</button>
+        </div>
+
         <a href="/download_all" style="text-decoration: none;">
-            <button style="width: 100%; border-color: var(--accent); color: var(--accent);">Download Full Vault</button>
+            <button style="width: 100%; padding: 10px; border: 1px solid var(--accent); color: var(--accent); background: transparent; border-radius: 6px; cursor: pointer;">
+                Download Full Vault
+            </button>
         </a>
 
-        <input type="text" id="searchBar" placeholder="Search files..." oninput="handleSearch(this.value)">
+        <input type="text" id="searchBar" placeholder="Search..." oninput="handleSearch(this.value)">
         <div id="searchResults"></div>
 
         <div id="fileTree">
             {% for file in root_files %}
-                <div style="display: flex; justify-content: space-between; align-items: center;">
-                    <a class="file-link" onclick="loadFile('{{ file }}')">📄 {{ file }}</a>
-                    <a href="{{ url_for('download_file', filename=file) }}"><button>↓</button></a>
+                <div class="file-item" onclick="loadFile('{{ file }}', this)">
+                    <span class="file-link">📄 {{ file }}</span>
+                    <a href="{{ url_for('download_file', filename=file) }}" onclick="event.stopPropagation()"><button class="dl-btn">↓</button></a>
                 </div>
             {% endfor %}
 
             {% for rel_dir, dirs, files in directory_structure %}
                 <div>
-                    <div style="display: flex; justify-content: space-between; align-items: center;">
-                        <span onclick="toggleFolder('{{ rel_dir }}')" class="directory-link">📁 {{ rel_dir }}</span>
-                        <a href="{{ url_for('download_directory', dirname=rel_dir) }}"><button>↓</button></a>
+                    <div class="folder-title" onclick="toggleFolder('{{ rel_dir }}')">
+                        📁 {{ rel_dir }}
+                        <a href="{{ url_for('download_directory', dirname=rel_dir) }}" onclick="event.stopPropagation()" style="margin-left: auto;"><button class="dl-btn">↓</button></a>
                     </div>
-                    <div id="{{ rel_dir }}" class="folder hidden">
+                    <div id="{{ rel_dir }}" class="folder-content hidden">
                         {% for file in files %}
-                            <div style="display: flex; justify-content: space-between; align-items: center;">
-                                <a class="file-link" onclick="loadFile('{{ rel_dir }}/{{ file }}')">📄 {{ file }}</a>
-                                <a href="{{ url_for('download_file', filename=rel_dir + '/' + file) }}"><button>↓</button></a>
+                            <div class="file-item" onclick="loadFile('{{ rel_dir }}/{{ file }}', this)">
+                                <span class="file-link">📄 {{ file }}</span>
+                                <a href="{{ url_for('download_file', filename=rel_dir + '/' + file) }}" onclick="event.stopPropagation()"><button class="dl-btn">↓</button></a>
                             </div>
                         {% endfor %}
                     </div>
@@ -190,15 +212,23 @@
     
     <div id="content">
         <div id="content-inner">
-            <div id="fileContent" class="markdown-content">
-                <h1 style="color: #666; text-align: center; margin-top: 20vh;">Select a note to begin</h1>
+            <div id="fileContent">
+                <h2 style="text-align: center; color: var(--border); margin-top: 20vh;">Select a note</h2>
             </div>
         </div>
     </div>
 
     <script>
-        let searchTimeout = null;
+        function setTheme(theme) {
+            document.documentElement.setAttribute('data-theme', theme);
+            localStorage.setItem('theme', theme);
+        }
 
+        function toggleFolder(folderId) {
+            document.getElementById(folderId).classList.toggle('hidden');
+        }
+
+        let searchTimeout;
         function handleSearch(query) {
             clearTimeout(searchTimeout);
             const resultsDiv = document.getElementById('searchResults');
@@ -215,35 +245,32 @@
                     .then(res => res.json())
                     .then(data => {
                         fileTree.style.display = 'none';
-                        if (data.length === 0) {
-                            resultsDiv.innerHTML = '<div style="color: #888;">No results found.</div>';
-                            return;
-                        }
                         resultsDiv.innerHTML = data.map(item => `
-                            <div class="search-result-item" onclick="loadFile('${item.path}')">
-                                <b>${item.path}</b>
-                                <span class="search-snippet">${item.snippet}</span>
+                            <div class="file-item" onclick="loadFile('${item.path}')">
+                                <div style="display:flex; flex-direction:column;">
+                                    <b>${item.path}</b>
+                                    <small style="color:var(--border)">${item.snippet}</small>
+                                </div>
                             </div>
                         `).join('');
                     });
-            }, 300); // 300ms debounce
+            }, 300);
         }
 
-        function toggleFolder(folderId) {
-            document.getElementById(folderId).classList.toggle('hidden');
-        }
+        function loadFile(filename, element = null) {
+            if (element) {
+                document.querySelectorAll('.file-item').forEach(el => el.classList.remove('active'));
+                element.classList.add('active');
+            }
 
-        function loadFile(filename) {
             fetch(`/view/${encodeURIComponent(filename)}`)
                 .then(response => response.json())
                 .then(data => {
                     const contentDiv = document.getElementById('fileContent');
                     if (data.error) {
-                        contentDiv.innerHTML = `<pre style="color: #ff5555;">Error: ${data.error}</pre>`;
+                        contentDiv.innerHTML = `<pre style="color: red;">Error: ${data.error}</pre>`;
                     } else {
                         contentDiv.innerHTML = data.content;
-                        
-                        // Add copy buttons to code blocks
                         contentDiv.querySelectorAll('pre').forEach(pre => {
                             const btn = document.createElement('button');
                             btn.className = 'copy-btn';
